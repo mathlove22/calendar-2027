@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027년 실용 달력 (A4)</title>
+  <style id="page-orientation-style">
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+  </style>
+  <style>
+    :root {
+      --red: #C92A2A;
+      --red-bg: #FEF2F2;
+      --blue: #1D4ED8;
+      --blue-bg: #EFF6FF;
+      --ink: #111827;
+      --muted: #6B7280;
+      --faint: #CBD5E1;
+      --outside-bg: #FAFAFA;
+      --header-bg: #F3F4F6;
+      --grid-border: #B0B7C3;
+      --outer-border: #374151;
+      --font-sans: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: #E5E7EB;
+      color: var(--ink);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Screen-only toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #1F2937;
+      color: #F9FAFB;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .toolbar-badge {
+      font-size: 12px;
+      color: #D1D5DB;
+      background: #374151;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #374151;
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: #D1D5DB;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button.active {
+      background: #FFFFFF;
+      color: #111827;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: #E5E7EB;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: #3B82F6;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .print-btn {
+      background: #2563EB;
+      color: #FFFFFF;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .print-btn:hover {
+      background: #1D4ED8;
+    }
+
+    .pdf-link {
+      background: #374151;
+      color: #F9FAFB;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .pdf-link:hover {
+      background: #4B5563;
+    }
+
+    /* Pages container */
+    .pages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 12px 40px;
+    }
+
+    /* A4 Sheet */
+    .sheet {
+      background: #FFFFFF;
+      width: 297mm;
+      height: 209.6mm;
+      padding: 6mm 6.5mm 6.5mm 6.5mm;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    body.portrait .sheet {
+      width: 210mm;
+      height: 296.6mm;
+      padding: 6.5mm 6mm 6.5mm 6mm;
+    }
+
+    /* Compact Header */
+    .sheet-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 2.5mm;
+      gap: 10mm;
+      flex-shrink: 0;
+    }
+
+    .month-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 2.5mm;
+      line-height: 1;
+    }
+
+    .year-label {
+      font-size: 13pt;
+      font-weight: 600;
+      color: #4B5563;
+      letter-spacing: 0.02em;
+    }
+
+    .month-num {
+      font-size: 24pt;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+    }
+
+    .month-en {
+      font-size: 10pt;
+      font-weight: 500;
+      color: #9CA3AF;
+      letter-spacing: 0.08em;
+      margin-left: 1mm;
+    }
+
+    .header-memo {
+      flex: 1;
+      max-width: 140mm;
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5mm;
+      border-bottom: 1px solid #D1D5DB;
+      padding-bottom: 1.2mm;
+    }
+
+    body.portrait .header-memo {
+      max-width: 95mm;
+    }
+
+    .header-memo-label {
+      font-size: 8.5pt;
+      font-weight: 600;
+      color: #9CA3AF;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    /* Calendar Grid */
+    .calendar-grid {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid var(--outer-border);
+      min-height: 0;
+    }
+
+    .weekday-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      flex-shrink: 0;
+      border-bottom: 1.5px solid var(--outer-border);
+      background: var(--header-bg);
+    }
+
+    .weekday-cell {
+      text-align: center;
+      font-size: 10.5pt;
+      font-weight: 700;
+      padding: 2mm 0;
+      border-right: 1px solid var(--grid-border);
+      letter-spacing: 0.05em;
+    }
+
+    .weekday-cell:last-child {
+      border-right: none;
+    }
+
+    .weekday-cell.sun {
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .weekday-cell.sat {
+      color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .weeks-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      min-height: 0;
+    }
+
+    .weeks-container.rows-5 {
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+    }
+
+    .weeks-container.rows-6 {
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+    }
+
+    .day-cell {
+      border-right: 1px solid var(--grid-border);
+      border-bottom: 1px solid var(--grid-border);
+      padding: 1.6mm 2mm;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: #FFFFFF;
+      position: relative;
+    }
+
+    .day-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    .weeks-container.rows-5 .day-cell:nth-child(n + 29),
+    .weeks-container.rows-6 .day-cell:nth-child(n + 36) {
+      border-bottom: none;
+    }
+
+    .day-cell.outside {
+      background: var(--outside-bg);
+    }
+
+    .day-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.5mm;
+      line-height: 1.15;
+      flex-shrink: 0;
+    }
+
+    .day-num {
+      font-size: 13pt;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    body.portrait .day-num {
+      font-size: 12pt;
+    }
+
+    .day-cell.sun .day-num,
+    .day-cell.holiday .day-num {
+      color: var(--red);
+    }
+
+    .day-cell.sat:not(.holiday) .day-num {
+      color: var(--blue);
+    }
+
+    .day-cell.outside .day-num {
+      color: var(--faint);
+      font-weight: 500;
+      font-size: 10.5pt;
+    }
+
+    body.hide-outside .day-cell.outside .day-num {
+      visibility: hidden;
+    }
+
+    .holiday-name {
+      font-size: 8pt;
+      font-weight: 600;
+      color: var(--red);
+      text-align: right;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.portrait .holiday-name {
+      font-size: 7.2pt;
+    }
+
+    /* Optional subtle memo lines inside cells */
+    .day-body {
+      flex: 1;
+      margin-top: 1.2mm;
+    }
+
+    body.show-lines .day-cell:not(.outside) .day-body {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 6.8mm,
+        #E5E7EB 6.8mm,
+        #E5E7EB 7.1mm
+      );
+    }
+
+    /* Print rules */
+    @media print {
+      body {
+        background: #FFFFFF;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .pages {
+        padding: 0;
+        gap: 0;
+        display: block;
+      }
+
+      .sheet {
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-title">2027년 실용 달력 (1월~12월)</span>
+      <span class="toolbar-badge">우주항공청 2027년 월력요항 기준 · 공휴일/대체공휴일 반영</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="segmented" role="group" aria-label="용지 방향">
+        <button type="button" id="btn-landscape" class="active">A4 가로</button>
+        <button type="button" id="btn-portrait">A4 세로</button>
+      </div>
+      <label class="toggle-label">
+        <input type="checkbox" id="chk-lines" />
+        메모 줄 표시
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="chk-outside" checked />
+        전·익월 날짜
+      </label>
+      <a class="pdf-link" href="2027_달력_A4가로.pdf" download>A4 가로 PDF</a>
+      <a class="pdf-link" href="2027_달력_A4세로.pdf" download>A4 세로 PDF</a>
+      <button type="button" class="print-btn" id="btn-print">인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages" id="pages"></main>
+
+  <script>
+    const YEAR = 2027;
+
+    // 2027년 대한민국 관공서 공휴일 (우주항공청 2027년 월력요항 기준, 총 72일 = 일요일 52일 + 기타 공휴일 20일)
+    const HOLIDAYS_2027 = {
+      "01-01": "신정",
+      "02-06": "설날 연휴",
+      "02-07": "설날",
+      "02-08": "설날 연휴",
+      "02-09": "대체공휴일",
+      "03-01": "3·1절",
+      "05-01": "노동절",
+      "05-03": "대체공휴일",
+      "05-05": "어린이날",
+      "05-13": "부처님오신날",
+      "06-06": "현충일",
+      "07-17": "제헌절",
+      "07-19": "대체공휴일",
+      "08-15": "광복절",
+      "08-16": "대체공휴일",
+      "09-14": "추석 연휴",
+      "09-15": "추석",
+      "09-16": "추석 연휴",
+      "10-03": "개천절",
+      "10-04": "대체공휴일",
+      "10-09": "한글날",
+      "10-11": "대체공휴일",
+      "12-25": "성탄절",
+      "12-27": "대체공휴일"
+    };
+
+    const MONTH_EN = [
+      "JANUARY", "FEBRUARY", "MARCH", "APRIL",
+      "MAY", "JUNE", "JULY", "AUGUST",
+      "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+    ];
+
+    const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function buildCalendar() {
+      const pagesEl = document.getElementById("pages");
+      pagesEl.innerHTML = "";
+
+      for (let m = 0; m < 12; m++) {
+        const firstDay = new Date(YEAR, m, 1).getDay(); // 0=Sun ... 6=Sat
+        const daysInMonth = new Date(YEAR, m + 1, 0).getDate();
+        const prevMonthDays = new Date(YEAR, m, 0).getDate();
+        const totalCells = firstDay + daysInMonth > 35 ? 42 : 35;
+        const rowCount = totalCells === 42 ? 6 : 5;
+
+        const sheet = document.createElement("section");
+        sheet.className = "sheet";
+
+        // Compact header
+        const header = document.createElement("header");
+        header.className = "sheet-header";
+        header.innerHTML = `
+          <div class="month-heading">
+            <span class="year-label">${YEAR}년</span>
+            <span class="month-num">${m + 1}월</span>
+            <span class="month-en">${MONTH_EN[m]}</span>
+          </div>
+          <div class="header-memo">
+            <span class="header-memo-label">MEMO</span>
+          </div>
+        `;
+        sheet.appendChild(header);
+
+        // Calendar grid
+        const grid = document.createElement("div");
+        grid.className = "calendar-grid";
+
+        // Weekday header row
+        const weekdayRow = document.createElement("div");
+        weekdayRow.className = "weekday-row";
+        WEEKDAYS.forEach((dayName, idx) => {
+          const cell = document.createElement("div");
+          cell.className = "weekday-cell" + (idx === 0 ? " sun" : idx === 6 ? " sat" : "");
+          cell.textContent = dayName;
+          weekdayRow.appendChild(cell);
+        });
+        grid.appendChild(weekdayRow);
+
+        // Weeks cells
+        const weeksEl = document.createElement("div");
+        weeksEl.className = `weeks-container rows-${rowCount}`;
+
+        for (let i = 0; i < totalCells; i++) {
+          const dayOfWeek = i % 7;
+          const dayNum = i - firstDay + 1;
+          const cell = document.createElement("div");
+          cell.className = "day-cell";
+
+          if (dayNum < 1) {
+            // Previous month
+            cell.classList.add("outside");
+            const prevDay = prevMonthDays + dayNum;
+            cell.innerHTML = `
+              <div class="day-top"><span class="day-num">${prevDay}</span></div>
+              <div class="day-body"></div>
+            `;
+          } else if (dayNum > daysInMonth) {
+            // Next month
+            cell.classList.add("outside");
+            const nextDay = dayNum - daysInMonth;
+            cell.innerHTML = `
+              <div class="day-top"><span class="day-num">${nextDay}</span></div>
+              <div class="day-body"></div>
+            `;
+          } else {
+            // Current month
+            const key = `${pad2(m + 1)}-${pad2(dayNum)}`;
+            const holidayName = HOLIDAYS_2027[key];
+
+            if (dayOfWeek === 0) cell.classList.add("sun");
+            if (dayOfWeek === 6) cell.classList.add("sat");
+            if (holidayName) cell.classList.add("holiday");
+
+            cell.innerHTML = `
+              <div class="day-top">
+                <span class="day-num">${dayNum}</span>
+                ${holidayName ? `<span class="holiday-name">${holidayName}</span>` : ""}
+              </div>
+              <div class="day-body"></div>
+            `;
+          }
+
+          weeksEl.appendChild(cell);
+        }
+
+        grid.appendChild(weeksEl);
+        sheet.appendChild(grid);
+        pagesEl.appendChild(sheet);
+      }
+    }
+
+    function setOrientation(mode) {
+      const isPortrait = mode === "portrait";
+      document.body.classList.toggle("portrait", isPortrait);
+      document.getElementById("btn-landscape").classList.toggle("active", !isPortrait);
+      document.getElementById("btn-portrait").classList.toggle("active", isPortrait);
+      document.getElementById("page-orientation-style").textContent =
+        `@page { size: A4 ${isPortrait ? "portrait" : "landscape"}; margin: 0; }`;
+    }
+
+    document.getElementById("btn-landscape").addEventListener("click", () => setOrientation("landscape"));
+    document.getElementById("btn-portrait").addEventListener("click", () => setOrientation("portrait"));
+    document.getElementById("chk-lines").addEventListener("change", (e) => {
+      document.body.classList.toggle("show-lines", e.target.checked);
+    });
+    document.getElementById("chk-outside").addEventListener("change", (e) => {
+      document.body.classList.toggle("hide-outside", !e.target.checked);
+    });
+    document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+    // Support URL params for automated PDF export (?mode=portrait&lines=1)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "portrait") {
+      setOrientation("portrait");
+    }
+    if (params.get("lines") === "1") {
+      document.getElementById("chk-lines").checked = true;
+      document.body.classList.add("show-lines");
+    }
+
+    buildCalendar();
+  </script>
+</body>
+</html>
